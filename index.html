@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESLATMA - Eslatgich</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card-bg: #0f0f11;
+            --card-border: #1f1f22;
+            --primary: #6d28d9;
+            --text-white: #ffffff;
+            --text-gray: #9ca3af;
+            --green: #22c55e;
+            --red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-white);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding-bottom: 100px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-gray);
+            word-break: break-all;
+        }
+
+        .stat-value.active-id {
+            color: var(--green);
+        }
+
+        .habit-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .habit-header {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .habit-title-part {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin-top: 6px;
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .bottom-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--card-border);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .edition-text {
+            font-size: 10px;
+            color: #444;
+            letter-spacing: 4px;
+            font-weight: bold;
+            user-select: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal {
+            background: #111;
+            padding: 20px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #333;
+        }
+
+        .modal h3 {
+            color: var(--text-white);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-gray);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .modal input, .modal select, .modal textarea {
+            width: 100%;
+            padding: 12px;
+            background: #222;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .modal select option {
+            background: #111;
+        }
+
+        .empty {
+            text-align: center;
+            color: #444;
+            padding: 40px 0;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>ESLATMA</h1>
+            <div style="color:#666;font-size:12px;margin-top:5px;">
+                Avtomatik Telegram Eslatgich.
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="add-btn" style="background-color: #27272a;" onclick="openChatModal()">ID Sozlash</button>
+            <button class="add-btn" onclick="openReminderModal()">+ Yangi Eslatma</button>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">CHAT ID HOLATI</div>
+            <div class="stat-value" id="status-chat-id">Kiritilmagan</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">ESLATMALAR</div>
+            <div class="stat-value" id="total-reminders" style="color: var(--text-white);">0 ta faol</div>
+        </div>
+    </div>
+
+    <div id="clock-status" style="text-align: center; font-size: 11px; color: #444; margin-bottom: 15px; letter-spacing: 1px;">
+        TIZIM ISHGA TUSHIRILMOQDA...
+    </div>
+
+    <div id="reminders-list"></div>
+</div>
+
+<div class="bottom-panel">
+    <div class="edition-text">
+        CHINGIZBEK EDITION
+    </div>
+</div>
+
+<div class="modal-overlay" id="chat-modal">
+    <div class="modal">
+        <h3>Telegram Sozlamasi</h3>
+        <label>Sizning Telegram Chat ID:</label>
+        <input type="text" id="chat-id-input" placeholder="Masalan: 8622680982">
+        <p style="font-size: 11px; color: var(--text-gray); margin-bottom: 15px; text-align: center;">
+            ID ni bilish uchun Telegramda <a href="https://t.me/userinfobot" target="_blank" style="color: var(--primary)">@userinfobot</a> ga xabar yuboring.
+
+<a href="https://t.me/userinfobot" target="_blank" style="color: var(--primary)">@Ogoh7_bot</a>ga Foydalanish uchun Start bering;
+        </p>
+        <button class="add-btn" style="width:100%;padding:14px" onclick="saveChatId()">Ulash</button>
+        <button onclick="closeModal('chat-modal')" style="background:none;border:none;color:#555;width:100%;margin-top:15px;cursor:pointer;">Bekor qilish</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="reminder-modal">
+    <div class="modal">
+        <h3>Yangi Eslatma</h3>
+        
+        <label>Eslatma matni:</label>
+        <textarea id="rem-text" rows="2" placeholder="Nimani eslatay... (Masalan: Sura yodlash vaqti)"></textarea>
+
+        <label>Davriylik:</label>
+        <select id="rem-period" onchange="handlePeriodChange()">
+            <option value="weekly">Har Hafta (Hafta kunida)</option>
+            <option value="monthly">Har Oy (Sana bo'yicha)</option>
+            <option value="yearly">Har Yil (Muayyan oy va kunda)</option>
+        </select>
+
+        <div id="weekly-box">
+            <label>Hafta kuni:</label>
+            <select id="rem-weekday">
+                <option value="1">Dushanba</option>
+                <option value="2">Seshanba</option>
+                <option value="3">Chorshanba</option>
+                <option value="4">Payshanba</option>
+                <option value="5">Juma</option>
+                <option value="6">Shanba</option>
+                <option value="0">Yakshanba</option>
+            </select>
+        </div>
+
+        <div id="monthly-box" style="display:none;">
+            <label>Oyning sanasi (1-31):</label>
+            <input type="number" id="rem-month-day" min="1" max="31" value="1">
+        </div>
+
+        <div id="yearly-box" style="display:none;">
+            <label>Qaysi oyda:</label>
+            <select id="rem-yearly-month">
+                <option value="0">Yanvar</option>
+                <option value="1">Fevral</option>
+                <option value="2">Mart</option>
+                <option value="3">Aprel</option>
+                <option value="4">May</option>
+                <option value="5">Iyun</option>
+                <option value="6">Iyul</option>
+                <option value="7">Avgust</option>
+                <option value="8">Sentabr</option>
+                <option value="9">Oktabr</option>
+                <option value="10">Noyabr</option>
+                <option value="11">Dekabr</option>
+            </select>
+            <label>Oyning sanasi:</label>
+            <input type="number" id="rem-yearly-day" min="1" max="31" value="1">
+        </div>
+
+        <label>Aniq Vaqt (Soat va Minut):</label>
+        <input type="time" id="rem-time" value="12:00">
+
+        <button class="add-btn" style="width:100%;padding:14px" onclick="saveReminder()">Eslatmani Saqlash</button>
+        <button onclick="closeModal('reminder-modal')" style="background:none;border:none;color:#555;width:100%;margin-top:15px;cursor:pointer;">Bekor qilish</button>
+    </div>
+</div>
+
+<script>
+const ICONS = {
+    delete: `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>`
+};
+
+// SIZNING TELEGRAM BOT TOKENINGIZ
+const BOT_TOKEN = "8622680982:AAF-Bm_tkMzgUlITr8I7EIn4s9mSkrODv8g";
+
+let chatId = localStorage.getItem('nur_chat_id') || "";
+let reminders = JSON.parse(localStorage.getItem('nur_reminders_v1')) || [];
+
+function render() {
+    const list = document.getElementById('reminders-list');
+    list.innerHTML = '';
+
+    // Chat ID statusini yangilash
+    const statusDiv = document.getElementById('status-chat-id');
+    if(chatId) {
+        statusDiv.innerText = chatId;
+        statusDiv.className = "stat-value active-id";
+    } else {
+        statusDiv.innerText = "Kiritilmagan";
+        statusDiv.className = "stat-value";
+    }
+
+    // Umumiy eslatmalar soni
+    document.getElementById('total-reminders').innerText = `${reminders.length} ta faol`;
+
+    if(reminders.length === 0) {
+        list.innerHTML = `<div class="empty">ESLATMALAR YO'Q.</div>`;
+        return;
+    }
+
+    reminders.forEach((rem, idx) => {
+        let periodInfo = "";
+        if(rem.period === 'weekly') {
+            const days = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+            periodInfo = `Har hafta (${days[rem.details.weekday]})`;
+        } else if(rem.period === 'monthly') {
+            periodInfo = `Har oyning ${rem.details.day}-sanasi`;
+        } else if(rem.period === 'yearly') {
+            const months = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+            periodInfo = `Har yil (${rem.details.day}-${months[rem.details.month]})`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'habit-card';
+        card.innerHTML = `
+            <div class="habit-header">
+                <div class="habit-title-part">
+                    <div class="status-dot"></div>
+                    <div>
+                        <div style="font-weight:600; font-size:15px;">${rem.text}</div>
+                        <div style="font-size:11px; color:var(--text-gray); margin-top:4px;">
+                            ${periodInfo} | Soat: <span style="color:var(--text-white); font-weight:bold;">${rem.time}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="icon-btn" style="color:var(--red)" onclick="delReminder(${idx})">
+                        ${ICONS.delete}
+                    </button>
+                </div>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function handlePeriodChange() {
+    const period = document.getElementById('rem-period').value;
+    document.getElementById('weekly-box').style.display = period === 'weekly' ? 'block' : 'none';
+    document.getElementById('monthly-box').style.display = period === 'monthly' ? 'block' : 'none';
+    document.getElementById('yearly-box').style.display = period === 'yearly' ? 'block' : 'none';
+}
+
+function openChatModal() {
+    document.getElementById('chat-id-input').value = chatId;
+    document.getElementById('chat-modal').style.display = 'flex';
+}
+
+function openReminderModal() {
+    if(!chatId) {
+        alert("Eslatma qo'shishdan oldin pastdagi 'ID Sozlash' tugmasi orqali Telegram Chat ID kiriting!");
+        openChatModal();
+        return;
+    }
+    document.getElementById('reminder-modal').style.display = 'flex';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function saveChatId() {
+    const val = document.getElementById('chat-id-input').value.trim();
+    if(!val) {
+        alert("Iltimos, Chat ID kiriting!");
+        return;
+    }
+    chatId = val;
+    localStorage.setItem('nur_chat_id', chatId);
+    closeModal('chat-modal');
+    render();
+}
+
+function saveReminder() {
+    const text = document.getElementById('rem-text').value.trim();
+    const period = document.getElementById('rem-period').value;
+    const time = document.getElementById('rem-time').value;
+
+    if(!text || !time) {
+        alert("Ma'lumotlarni to'liq kiriting!");
+        return;
+    }
+
+    let details = {};
+    if(period === 'weekly') {
+        details.weekday = parseInt(document.getElementById('rem-weekday').value);
+    } else if(period === 'monthly') {
+        details.day = parseInt(document.getElementById('rem-month-day').value);
+    } else if(period === 'yearly') {
+        details.month = parseInt(document.getElementById('rem-yearly-month').value);
+        details.day = parseInt(document.getElementById('rem-yearly-day').value);
+    }
+
+    reminders.push({
+        id: Date.now().toString(),
+        text,
+        period,
+        time,
+        details,
+        lastSent: "" 
+    });
+
+    localStorage.setItem('nur_reminders_v1', JSON.stringify(reminders));
+    render();
+    closeModal('reminder-modal');
+
+    // Tozalash
+    document.getElementById('rem-text').value = '';
+}
+
+function delReminder(idx) {
+    if(confirm("Ushbu eslatmani o'chirmoqchimisiz?")) {
+        reminders.splice(idx, 1);
+        localStorage.setItem('nur_reminders_v1', JSON.stringify(reminders));
+        render();
+    }
+}
+
+// VAQTNI TEKSHIRISH VA TELEGRAMGA XABAR YUBORISH (CRON SYSTEM)
+function checkSystemTime() {
+    const now = new Date();
+    const currentHourMin = String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
+    const currentDay = now.getDate();
+    const currentMonth = now.getMonth(); 
+    const currentWeekday = now.getDay(); 
+    const todayUniqueKey = now.toDateString(); // "Sat May 30 2026" kabi kunlik kalit
+
+    document.getElementById('clock-status').innerText = `TIZIM AKTIV • SOAT: ${currentHourMin}`;
+
+    let changeDetected = false;
+
+    reminders.forEach(rem => {
+        let isTime = false;
+
+        if (rem.time === currentHourMin && rem.lastSent !== todayUniqueKey) {
+            if (rem.period === 'weekly' && currentWeekday === rem.details.weekday) {
+                isTime = true;
+            } else if (rem.period === 'monthly' && currentDay === rem.details.day) {
+                isTime = true;
+            } else if (rem.period === 'yearly' && currentMonth === rem.details.month && currentDay === rem.details.day) {
+                isTime = true;
+            }
+        }
+
+        if (isTime) {
+            sendTelegramNotification(rem.text);
+            rem.lastSent = todayUniqueKey; // Bir marta jo'natilgach shu minutda qayta jo'natmaydi
+            changeDetected = true;
+        }
+    });
+
+    if (changeDetected) {
+        localStorage.setItem('nur_reminders_v1', JSON.stringify(reminders));
+    }
+}
+
+function sendTelegramNotification(text) {
+    if(!chatId) return;
+    const message = encodeURIComponent("🔔 NUR ESLATMASI:\n\n" + text);
+    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${chatId}&text=${message}`;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+        if(!data.ok) console.error("Telegram xatolik:", data.description);
+    })
+    .catch(err => console.error("Tarmoq xatosi:", err));
+}
+
+// Har 30 soniyada vaqtni tekshirib turadi
+setInterval(checkSystemTime, 30000);
+
+// Ilk ishga tushirish
+render();
+checkSystemTime();
+</script>
+
+</body>
+</html>
